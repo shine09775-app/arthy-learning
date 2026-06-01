@@ -9,7 +9,7 @@ compatibility_flags = ["nodejs_compat"]
 [[d1_databases]]
 binding = "DB"
 database_name = "arthy-db"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "7e5b3e11-482c-42f5-8a03-6c0720c4f81c"
 
 [vars]
 ENVIRONMENT = "production"
