@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arthy — Learning & Portfolio Tracker</title>
+  <meta name="description" content="Arthy's personal learning roadmap, course tracker, and university portfolio builder.">
+  <meta name="theme-color" content="#6366f1">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { brand: '#6366f1' },
+        }
+      }
+    }
+  </script>
+
+  <!-- API base — replace with your deployed Cloudflare Worker URL after deployment -->
+  <!-- Leave empty to run in demo/localStorage mode -->
+  <script>window.API_BASE = '';</script>
+
+  <style>
+    .card { background: white; border-radius: 1rem; padding: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,.06); border: 1px solid #f3f4f6; }
+    .btn-primary { background: #4f46e5; color: white; padding: .5rem 1rem; border-radius: .75rem; font-size: .875rem; font-weight: 600; cursor: pointer; transition: background .15s, transform .1s; border: none; }
+    .btn-primary:hover { background: #4338ca; }
+    .btn-primary:active { transform: scale(.97); }
+    .btn-secondary { background: #f9fafb; color: #374151; padding: .5rem 1rem; border-radius: .75rem; font-size: .875rem; font-weight: 600; cursor: pointer; transition: background .15s; border: 1px solid #e5e7eb; }
+    .btn-secondary:hover { background: #f3f4f6; }
+    .icon-btn { padding: .375rem; border-radius: .5rem; color: #9ca3af; cursor: pointer; transition: color .15s, background .15s; background: transparent; border: none; }
+    .icon-btn:hover { color: #374151; background: #f3f4f6; }
+    .form-input { width: 100%; border-radius: .75rem; border: 1px solid #e5e7eb; padding: .5rem .75rem; font-size: .875rem; outline: none; font-family: inherit; transition: border-color .15s, box-shadow .15s; }
+    .form-input:focus { border-color: #818cf8; box-shadow: 0 0 0 3px rgba(99,102,241,.15); }
+    .input-sm { border-radius: .5rem; border: 1px solid #e5e7eb; padding: .375rem .5rem; font-size: .75rem; outline: none; font-family: inherit; }
+    .input-sm:focus { border-color: #818cf8; }
+    .active-nav { color: #4f46e5 !important; }
+    .active-nav .nav-dot { background: #4f46e5 !important; }
+    .line-clamp-2 { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    details summary::-webkit-details-marker { display: none; }
+    details > summary { list-style: none; }
+    select.form-input { appearance: auto; }
+    select.input-sm { appearance: auto; }
+  </style>
+</head>
+
+<body class="h-full bg-gray-50 text-gray-900 antialiased">
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       APP SHELL
+  ═══════════════════════════════════════════════════════════════ -->
+  <div class="flex h-full">
+
+    <!-- ── Desktop Sidebar ─────────────────────────────────── -->
+    <aside class="hidden md:flex flex-col w-60 bg-white border-r border-gray-100 py-6 px-4 fixed left-0 top-0 h-full z-20">
+      <!-- Logo -->
+      <div class="flex items-center gap-2 mb-8 px-2">
+        <div class="w-8 h-8 bg-indigo-600 rounded-xl flex items-center justify-center text-white font-black text-lg">A</div>
+        <div>
+          <div class="font-bold text-gray-900 text-sm">Arthy</div>
+          <div class="text-xs text-gray-400">Learning Portfolio</div>
+        </div>
+      </div>
+
+      <!-- Nav Links -->
+      <nav class="flex-1 space-y-1">
+        <button data-nav="dashboard" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-600 hover:bg-indigo-50 hover:text-indigo-700 transition-colors text-sm font-medium">
+          <span class="text-base">🏠</span> Dashboard
+        </button>
+        <button data-nav="roadmap" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-600 hover:bg-indigo-50 hover:text-indigo-700 transition-colors text-sm font-medium">
+          <span class="text-base">🗺️</span> Learning Roadmap
+        </button>
+        <button data-nav="courses" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-600 hover:bg-indigo-50 hover:text-indigo-700 transition-colors text-sm font-medium">
+          <span class="text-base">📚</span> Courses
+        </button>
+        <button data-nav="portfolio" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-600 hover:bg-indigo-50 hover:text-indigo-700 transition-colors text-sm font-medium">
+          <span class="text-base">🗂️</span> Portfolio
+        </button>
+        <button data-nav="planner" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-600 hover:bg-indigo-50 hover:text-indigo-700 transition-colors text-sm font-medium">
+          <span class="text-base">📅</span> Weekly Planner
+        </button>
+        <button data-nav="journal" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-600 hover:bg-indigo-50 hover:text-indigo-700 transition-colors text-sm font-medium">
+          <span class="text-base">📔</span> Reflection Journal
+        </button>
+        <button data-nav="university" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-600 hover:bg-indigo-50 hover:text-indigo-700 transition-colors text-sm font-medium">
+          <span class="text-base">🎓</span> University Prep
+        </button>
+        <button data-nav="badges" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-600 hover:bg-indigo-50 hover:text-indigo-700 transition-colors text-sm font-medium">
+          <span class="text-base">🏆</span> XP & Badges
+        </button>
+      </nav>
+
+      <!-- Export button -->
+      <div class="border-t border-gray-100 pt-4 mt-4">
+        <button id="btn-export" class="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-gray-500 hover:bg-gray-50 text-sm transition-colors">
+          <span>⬇️</span> Export Data
+        </button>
+      </div>
+    </aside>
+
+    <!-- ── Main Content ─────────────────────────────────────── -->
+    <main class="flex-1 md:ml-60 pb-24 md:pb-6">
+
+      <!-- Mobile Header -->
+      <header class="md:hidden sticky top-0 z-10 bg-white/80 backdrop-blur border-b border-gray-100 px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 bg-indigo-600 rounded-lg flex items-center justify-center text-white font-black text-sm">A</div>
+          <span class="font-bold text-gray-900 text-sm">Arthy</span>
+        </div>
+        <button id="btn-export" class="text-gray-400 hover:text-gray-700 p-1" title="Export data">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+          </svg>
+        </button>
+      </header>
+
+      <!-- Section container -->
+      <div class="max-w-2xl mx-auto px-4 pt-4 md:pt-6">
+
+        <!-- Dashboard -->
+        <div id="section-dashboard" class="section-panel hidden"></div>
+
+        <!-- Roadmap -->
+        <div id="section-roadmap" class="section-panel hidden"></div>
+
+        <!-- Courses -->
+        <div id="section-courses" class="section-panel hidden"></div>
+
+        <!-- Portfolio -->
+        <div id="section-portfolio" class="section-panel hidden"></div>
+
+        <!-- Planner -->
+        <div id="section-planner" class="section-panel hidden"></div>
+
+        <!-- Journal -->
+        <div id="section-journal" class="section-panel hidden"></div>
+
+        <!-- University -->
+        <div id="section-university" class="section-panel hidden"></div>
+
+        <!-- Badges -->
+        <div id="section-badges" class="section-panel hidden"></div>
+
+      </div>
+    </main>
+
+  </div><!-- /.flex -->
+
+  <!-- ── Mobile Bottom Navigation ────────────────────────────── -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-20 bg-white/95 backdrop-blur border-t border-gray-100 px-2 py-1 safe-bottom">
+    <div class="flex justify-around">
+      <button data-nav="dashboard" class="flex flex-col items-center gap-0.5 px-2 py-1.5 text-gray-400 transition-colors min-w-[44px]">
+        <span class="text-xl leading-none">🏠</span>
+        <span class="text-[10px] font-medium leading-none">Home</span>
+        <div class="nav-dot w-1 h-1 rounded-full bg-transparent mt-0.5"></div>
+      </button>
+      <button data-nav="courses" class="flex flex-col items-center gap-0.5 px-2 py-1.5 text-gray-400 transition-colors min-w-[44px]">
+        <span class="text-xl leading-none">📚</span>
+        <span class="text-[10px] font-medium leading-none">Courses</span>
+        <div class="nav-dot w-1 h-1 rounded-full bg-transparent mt-0.5"></div>
+      </button>
+      <button data-nav="portfolio" class="flex flex-col items-center gap-0.5 px-2 py-1.5 text-gray-400 transition-colors min-w-[44px]">
+        <span class="text-xl leading-none">🗂️</span>
+        <span class="text-[10px] font-medium leading-none">Portfolio</span>
+        <div class="nav-dot w-1 h-1 rounded-full bg-transparent mt-0.5"></div>
+      </button>
+      <button data-nav="planner" class="flex flex-col items-center gap-0.5 px-2 py-1.5 text-gray-400 transition-colors min-w-[44px]">
+        <span class="text-xl leading-none">📅</span>
+        <span class="text-[10px] font-medium leading-none">Planner</span>
+        <div class="nav-dot w-1 h-1 rounded-full bg-transparent mt-0.5"></div>
+      </button>
+      <button data-nav="badges" class="flex flex-col items-center gap-0.5 px-2 py-1.5 text-gray-400 transition-colors min-w-[44px]">
+        <span class="text-xl leading-none">🏆</span>
+        <span class="text-[10px] font-medium leading-none">XP</span>
+        <div class="nav-dot w-1 h-1 rounded-full bg-transparent mt-0.5"></div>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ── Modal ────────────────────────────────────────────────── -->
+  <div id="modal" class="hidden fixed inset-0 z-50 flex items-end md:items-center justify-center">
+    <!-- Backdrop -->
+    <div id="modal-backdrop" class="absolute inset-0 bg-black/40 backdrop-blur-sm"></div>
+    <!-- Sheet -->
+    <div class="relative bg-white w-full md:max-w-lg md:rounded-2xl rounded-t-2xl shadow-xl max-h-[90vh] flex flex-col">
+      <!-- Header -->
+      <div class="flex items-center justify-between p-4 border-b border-gray-100 flex-shrink-0">
+        <h2 id="modal-title" class="font-bold text-gray-900 text-lg"></h2>
+        <button id="modal-close" class="icon-btn">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <!-- Body -->
+      <div class="overflow-y-auto flex-1 p-4">
+        <form id="modal-form" novalidate>
+          <div id="modal-body"></div>
+          <div class="flex gap-2 mt-4 pt-4 border-t border-gray-100">
+            <button type="button" onclick="closeModal()" class="btn-secondary flex-1">Cancel</button>
+            <button type="submit" class="btn-primary flex-1">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Toast ────────────────────────────────────────────────── -->
+  <div id="toast" class="fixed bottom-24 md:bottom-6 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full text-sm font-medium shadow-lg z-50 opacity-0 transition-opacity bg-gray-800 text-white pointer-events-none"></div>
+
+  <!-- App Script -->
+  <script src="app.js"></script>
+</body>
+</html>

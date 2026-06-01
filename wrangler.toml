@@ -1,0 +1,26 @@
+name = "arthy-learning-api"
+main = "worker/index.js"
+compatibility_date = "2024-09-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Cloudflare Pages deployment (frontend)
+# Deploy pages separately via `wrangler pages deploy dist`
+
+[[d1_databases]]
+binding = "DB"
+database_name = "arthy-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+[vars]
+ENVIRONMENT = "production"
+# ADMIN_SECRET is set via Cloudflare dashboard (Secrets), not here
+# wrangler secret put ADMIN_SECRET
+
+[dev]
+port = 8787
+local_protocol = "http"
+
+# Optional: R2 bucket for file uploads (Phase 2)
+# [[r2_buckets]]
+# binding = "STORAGE"
+# bucket_name = "arthy-files"
