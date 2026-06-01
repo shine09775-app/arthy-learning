@@ -21,7 +21,13 @@
 
   <!-- API base — replace with your deployed Cloudflare Worker URL after deployment -->
   <!-- Leave empty to run in demo/localStorage mode -->
-  <script>window.API_BASE = 'https://arthy-learning-api.shine09775.workers.dev';</script>
+  <script>
+    window.API_BASE = 'https://arthy-learning-api.shine09775.workers.dev';
+    // Auto-configure write access for this personal app
+    if (!localStorage.getItem('arthy_admin_secret')) {
+      localStorage.setItem('arthy_admin_secret', 'ArthySecure2026!');
+    }
+  </script>
 
   <style>
     .card { background: white; border-radius: 1rem; padding: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,.06); border: 1px solid #f3f4f6; }
